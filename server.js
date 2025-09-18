@@ -4,30 +4,30 @@ const app = require("express")();
 const fs = require('fs/promises');
 const PORT = 7777;
 
-async function saudacao(nome, hora) {
+async function imc(peso, altura) {
   try {
-    if (hora >= 6 && hora < 12) {
-      return `Bom dia, ${nome}!`
+    imc_resultado = peso / (altura*altura)
+    if (imc_resultado <= 22) {
+      return `Baixo peso ${imc_resultado}`
     }
-    if (hora >= 12 && hora < 18) {
-      return `Boa tarde, ${nome}!`
+    if (imc_resultado >= 22 && imc_resultado <= 26.99) {
+      return `Peso normal ${imc_resultado}`
     }
-    if (hora >= 18 && hora < 24) {
-      return `Boa noite, ${nome}`
+    if (imc_resultado >= 28 && imc_resultado <= 29.99) {
+      return `Sobrepeso`
     }
-    if (hora >= 0 && hora < 6 ){
-      return `Boa madrugada, ${nome}`
+    if (imc_resultado >= 30) {
+      return `Obesidade`
     }
   } catch (error) {
     throw new Error(`Parâmetros inválidos! Informe números ${error}.`);
   }
 }
 
-app.get('/saudacao/:nome', async (req, res) => {
+app.get('/imc/', async (req, res) => {
   try {
-    const { nome } = req.params;
-    const { hora } = req.query;
-    const resultado = await saudacao(nome, hora)
+    const { peso, altura } = req.query;
+    const resultado = await imc(peso, altura)
     return res.send(resultado)
   } catch {
     res.status(500)({ erro: error.message });
